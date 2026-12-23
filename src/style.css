@@ -1,0 +1,31 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #05060f;
+  color: #dff9ff;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+}
+
+#game canvas {
+  display: block;
+}
+
+#title {
+  position: fixed;
+  top: 16px;
+  left: 20px;
+  margin: 0;
+  font-size: 1.2rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  text-shadow: 0 0 8px #00e5ff, 0 0 20px #00e5ff;
+  pointer-events: none;
+  z-index: 1;
+}

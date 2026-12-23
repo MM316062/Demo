@@ -1,0 +1,23 @@
+{
+  "name": "neon-tower-defence",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Demo gry tower defence (projekt zaliczeniowy)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "engines": {
+    "node": "^22.12.0 || >=24.0.0"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}
