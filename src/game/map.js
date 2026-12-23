@@ -44,7 +44,10 @@ export function getPathCells() {
   return cells;
 }
 
-const pathKeys = new Set(getPathCells().map(({ col, row }) => `${col},${row}`));
+// Ścieżka się nie zmienia, więc liczymy ją raz (pozycje wrogów czytamy w każdej klatce).
+const PATH_CELLS = getPathCells();
+
+const pathKeys = new Set(PATH_CELLS.map(({ col, row }) => `${col},${row}`));
 
 export function isPath(col, row) {
   return pathKeys.has(`${col},${row}`);
@@ -56,15 +59,14 @@ export function isBuildable(col, row) {
 }
 
 // Każde pole ma bok 1, więc długość ścieżki to liczba kroków między polami.
-export const PATH_LENGTH = getPathCells().length - 1;
+export const PATH_LENGTH = PATH_CELLS.length - 1;
 
 /** Pozycja w świecie 3D po przejściu podanego dystansu od startu. */
 export function getPointAlongPath(distance) {
-  const cells = getPathCells();
   const clamped = Math.min(Math.max(distance, 0), PATH_LENGTH);
   const index = Math.min(Math.floor(clamped), PATH_LENGTH - 1);
   const t = clamped - index;
-  const a = cellToWorld(cells[index].col, cells[index].row);
-  const b = cellToWorld(cells[index + 1].col, cells[index + 1].row);
+  const a = cellToWorld(PATH_CELLS[index].col, PATH_CELLS[index].row);
+  const b = cellToWorld(PATH_CELLS[index + 1].col, PATH_CELLS[index + 1].row);
   return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t };
 }

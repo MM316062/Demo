@@ -29,3 +29,245 @@ body {
   pointer-events: none;
   z-index: 1;
 }
+
+#stats,
+#controls {
+  position: fixed;
+  z-index: 1;
+}
+
+#stats {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  top: 16px;
+  right: 20px;
+  display: flex;
+  gap: 24px;
+  font-size: 1.1rem;
+  text-shadow: 0 0 8px #39ff88;
+}
+
+#controls {
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+#message {
+  margin: 0 0 8px;
+  font-size: 1.6rem;
+  text-shadow: 0 0 12px #ff2bd6;
+}
+
+#controls {
+  width: max-content;
+  max-width: 96vw;
+}
+
+#bar,
+#towers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+#bar {
+  column-gap: 32px;
+}
+
+#controls button {
+  padding: 10px 18px;
+  font: inherit;
+  color: #dff9ff;
+  background: #081426;
+  border: 1px solid #00e5ff;
+  border-radius: 4px;
+  box-shadow: 0 0 12px #00e5ff66;
+  cursor: pointer;
+}
+
+#towers button[aria-pressed='true'] {
+  background: #00e5ff;
+  color: #05060f;
+}
+
+#towers button.poor {
+  opacity: 0.5;
+}
+
+#action:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Koliste menu wieży. Sam okrąg przepuszcza kliknięcia do planszy, przyciski je łapią. */
+#tower-menu {
+  position: fixed;
+  z-index: 2;
+  width: 180px;
+  height: 180px;
+  transform: translate(-50%, -50%);
+  border: 2px solid #00e5ffaa;
+  border-radius: 50%;
+  box-shadow: 0 0 16px #00e5ff66, inset 0 0 16px #00e5ff44;
+  pointer-events: none;
+}
+
+#tower-menu[hidden] {
+  display: none;
+}
+
+#tower-menu button {
+  position: absolute;
+  width: 78px;
+  height: 78px;
+  transform: translate(-50%, -50%);
+  font: inherit;
+  font-size: 0.85rem;
+  white-space: pre-line;
+  color: #dff9ff;
+  background: #081426ee;
+  border: 2px solid #00e5ff;
+  border-radius: 50%;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* Punkty na okręgu: góra-lewo, góra-prawo i dół. */
+#tower-menu .left {
+  left: 7%;
+  top: 25%;
+}
+
+#tower-menu .right {
+  left: 93%;
+  top: 25%;
+}
+
+#tower-menu .sell {
+  left: 50%;
+  top: 100%;
+  border-color: #ff2bd6;
+}
+
+#tower-menu button:disabled {
+  color: #7d93a8;
+  border-color: #33506b;
+  cursor: default;
+}
+
+/* Własne kursory. Liczby po adresie to "gorący punkt", czyli miejsce, które klika. */
+body {
+  cursor: url('/cursors/arrow.svg') 4 4, default;
+}
+
+#controls button,
+#tower-menu button {
+  cursor: url('/cursors/select.svg') 16 16, pointer;
+}
+
+#controls button:disabled,
+#tower-menu button:disabled {
+  cursor: url('/cursors/blocked.svg') 16 16, default;
+}
+
+#game canvas[data-cursor='select'] {
+  cursor: url('/cursors/select.svg') 16 16, pointer;
+}
+
+#game canvas[data-cursor='build'] {
+  cursor: url('/cursors/build.svg') 16 16, crosshair;
+}
+
+#game canvas[data-cursor='blocked'] {
+  cursor: url('/cursors/blocked.svg') 16 16, not-allowed;
+}
+
+/* Ekrany nad grą. */
+#screen {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  overflow: auto;
+  background: #05060fcc;
+}
+
+#screen[hidden],
+#screen [hidden] {
+  display: none;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: auto;
+  padding: 28px 40px;
+  max-width: min(440px, 90vw);
+  background: #081426;
+  border: 1px solid #00e5ff;
+  border-radius: 8px;
+  box-shadow: 0 0 32px #00e5ff55;
+}
+
+.panel h2 {
+  margin: 0 0 8px;
+  text-align: center;
+  text-shadow: 0 0 12px #00e5ff;
+}
+
+.panel p {
+  margin: 0;
+  text-align: center;
+}
+
+.panel th,
+.panel td {
+  padding: 4px 10px;
+  text-align: left;
+}
+
+#save-form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.panel button,
+.panel input,
+#menu-button {
+  padding: 10px 18px;
+  font: inherit;
+  color: #dff9ff;
+  background: #05060f;
+  border: 1px solid #00e5ff;
+  border-radius: 4px;
+}
+
+#menu-button {
+  padding: 2px 12px;
+}
+
+.panel button,
+#menu-button {
+  cursor: url('/cursors/select.svg') 16 16, pointer;
+}
+
+.panel button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Wąskie okno: liczniki schodzą pod tytuł, żeby na niego nie nachodzić. */
+@media (max-width: 760px) {
+  #stats {
+    top: 52px;
+    left: 20px;
+    justify-content: flex-start;
+  }
+}

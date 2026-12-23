@@ -5,18 +5,24 @@
   "description": "Demo gry tower defence (projekt zaliczeniowy)",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "concurrently --kill-others --names gra,api \"vite\" \"node --watch-path=server --watch-path=src/game server/index.js 3000\"",
     "build": "vite build",
-    "preview": "vite preview",
-    "test": "vitest run"
+    "start": "node server/index.js",
+    "test": "vitest run",
+    "lint": "eslint ."
   },
   "engines": {
-    "node": "^22.12.0 || >=24.0.0"
+    "node": "^22.13.0 || >=24.0.0"
   },
   "dependencies": {
+    "express": "^5.3.0",
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.1",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
   }
