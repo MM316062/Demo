@@ -1,44 +1,81 @@
-// Punkt wejścia: składa scenę z mapą i uruchamia pętlę animacji.
-import * as THREE from 'three';
+// Punkt wejścia: łączy stan gry, widok 3D i interfejs oraz uruchamia pętlę.
 import './style.css';
-import { cellToWorld, isBuildable, worldToCell } from './game/map.js';
 import { createMapView } from './render/mapView.js';
 import { createScene } from './render/scene.js';
-import { COLORS } from './render/neon.js';
+import { createEnemyView } from './render/enemyView.js';
+import { createCountdownView } from './render/countdownView.js';
+import { createTowerView } from './render/towerView.js';
+import {
+  createGame, sellTower, startWave, update, upgradeTower,
+} from './game/state.js';
+import { createHud } from './ui/hud.js';
+import { createTowerMenu } from './ui/towerMenu.js';
+import { createScreens } from './ui/screens.js';
+import { createBoardInput } from './ui/boardInput.js';
 
 const { scene, camera, renderer, render } = createScene(document.querySelector('#game'));
 const mapView = createMapView();
 scene.add(mapView.group);
+const enemyView = createEnemyView();
+scene.add(enemyView.group);
+const countdownView = createCountdownView();
+scene.add(countdownView.sprite);
+const towerView = createTowerView();
+scene.add(towerView.group);
 
-// Podświetlenie pola pod kursorem (w etapie 3 posłuży do stawiania wież).
-const highlight = new THREE.LineSegments(
-  new THREE.EdgesGeometry(new THREE.PlaneGeometry(0.9, 0.9).rotateX(-Math.PI / 2)),
-  new THREE.LineBasicMaterial(),
-);
-highlight.visible = false;
-scene.add(highlight);
-
-const raycaster = new THREE.Raycaster();
-const ground = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-const pointer = new THREE.Vector2();
-const hit = new THREE.Vector3();
-
-renderer.domElement.addEventListener('pointermove', (event) => {
-  const rect = renderer.domElement.getBoundingClientRect();
-  pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-  pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
-  raycaster.setFromCamera(pointer, camera);
-
-  const cell = raycaster.ray.intersectPlane(ground, hit) && worldToCell(hit.x, hit.z);
-  highlight.visible = Boolean(cell);
-  if (!cell) return;
-  const { x, z } = cellToWorld(cell.col, cell.row);
-  highlight.position.set(x, 0.06, z);
-  highlight.material.color.set(isBuildable(cell.col, cell.row) ? COLORS.core : COLORS.blocked);
+let game = createGame();
+const hud = createHud({
+  onStartWave: () => startWave(game),
+  onRestart: () => restart(),
 });
-renderer.domElement.addEventListener('pointerleave', () => { highlight.visible = false; });
+const towerMenu = createTowerMenu({
+  onUpgrade: (tower, index) => upgradeTower(game, tower, index),
+  onSell: (tower) => sellTower(game, tower),
+});
+function restart() {
+  game = createGame();
+  enemyView.clear();
+  towerMenu.close();
+  hud.clearSelection();
+}
+const screens = createScreens({ onNewGame: restart });
+document.querySelector('#menu-button').addEventListener('click', () => screens.pause());
+window.addEventListener('keydown', (event) => {
+  if (event.target instanceof HTMLInputElement) return; // P w imieniu gracza to zwykła litera
+  const pauseKey = event.key.toLowerCase() === 'p';
+  if (screens.open) {
+    if (pauseKey || event.key === 'Escape') screens.back();
+  } else if (pauseKey) {
+    screens.pause();
+  } else if (event.key === 'Escape') {
+    towerMenu.close();
+    hud.clearSelection();
+  }
+});
 
+const boardInput = createBoardInput({
+  scene, camera, renderer, towerView, towerMenu, hud, getGame: () => game,
+});
+
+let previous = 0;
+let status = game.status;
 renderer.setAnimationLoop((milliseconds) => {
-  mapView.update(milliseconds / 1000);
+  const time = milliseconds / 1000;
+  // Limit kroku: po powrocie do ukrytej karty wrogowie nie "teleportują się" do mety.
+  const dt = Math.min(time - previous, 0.1);
+  previous = time;
+
+  if (!screens.open) update(game, dt);
+  // Ekran końca pokazujemy raz, w chwili zakończenia gry.
+  if (game.status !== status) {
+    status = game.status;
+    if (status === 'won' || status === 'lost') screens.end(game);
+  }
+  mapView.update(time);
+  enemyView.sync(game.enemies, time);
+  countdownView.update(game.countdown);
+  hud.update(game);
+  towerView.sync(game, time);
+  boardInput.update();
   render();
 });

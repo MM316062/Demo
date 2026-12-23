@@ -8,6 +8,68 @@
   <body>
     <h1 id="title">Neon Tower Defence</h1>
     <div id="game"></div>
+    <div id="stats">
+      <span id="gold"></span>
+      <span id="lives"></span>
+      <span id="wave"></span>
+      <button id="menu-button" type="button">Menu</button>
+    </div>
+    <div id="controls">
+      <p id="message" aria-live="polite"></p>
+      <div id="bar">
+        <div id="towers"></div>
+        <button id="action" type="button"></button>
+      </div>
+    </div>
+    <div id="tower-menu" hidden>
+      <button type="button" class="upgrade left"></button>
+      <button type="button" class="upgrade right"></button>
+      <button type="button" class="sell"></button>
+    </div>
+    <div id="screen" hidden>
+      <section class="panel" data-view="menu">
+        <h2>Neon Tower Defence</h2>
+        <button type="button" id="resume" data-action="resume">Wróć do gry</button>
+        <button type="button" data-action="new">Nowa gra</button>
+        <button type="button" data-action="ranking">Ranking</button>
+        <button type="button" data-action="help">Jak grać</button>
+      </section>
+
+      <section class="panel" data-view="help" hidden>
+        <h2>Jak grać</h2>
+        <ul>
+          <li>Broń rdzenia: każdy wróg, który do niego dotrze, odbiera mu zdrowie.</li>
+          <li>Wybierz wieżę (klawisze 1–3) i postaw ją obok ścieżki.</li>
+          <li>Kliknij wieżę, żeby ją ulepszyć lub sprzedać.</li>
+          <li>Wcześniejsze wypuszczenie fali daje dodatkowe złoto.</li>
+          <li>Esc lub prawy przycisk anuluje budowanie, P otwiera menu.</li>
+        </ul>
+        <button type="button" data-action="back">Wstecz</button>
+      </section>
+
+      <section class="panel" data-view="ranking" hidden>
+        <h2>Ranking</h2>
+        <table>
+          <thead><tr><th>#</th><th>Gracz</th><th>Fale</th><th>Rdzeń</th><th>Złoto</th></tr></thead>
+          <tbody id="ranking-body"></tbody>
+        </table>
+        <p id="ranking-status" aria-live="polite"></p>
+        <button type="button" data-action="back">Wstecz</button>
+      </section>
+
+      <section class="panel" data-view="end" hidden>
+        <h2 id="end-title"></h2>
+        <p id="end-summary"></p>
+        <form id="save-form">
+          <input id="player-name" maxlength="16" required placeholder="Twoje imię" aria-label="Twoje imię" autocomplete="off" />
+          <button type="submit">Zapisz wynik</button>
+        </form>
+        <p id="save-status" aria-live="polite"></p>
+        <button type="button" data-action="new">Zagraj ponownie</button>
+        <button type="button" data-action="ranking">Ranking</button>
+        <button type="button" data-action="menu">Menu</button>
+      </section>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

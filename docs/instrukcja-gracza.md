@@ -1,0 +1,47 @@
+# Instrukcja gracza
+
+## Cel
+
+Obroń **rdzeń** (zielony, na końcu ścieżki) przed 5 falami brył. Rdzeń ma 20 punktów zdrowia.
+
+## Start
+
+W menu wybierz **Nowa gra**. Masz 150 złota – postaw wieże i kliknij **Start fali 1**.
+
+## Wieże
+
+Wybierz przyciskiem lub klawiszem, a potem kliknij wolne pole.
+
+| Klawisz | Wieża | Koszt | Działanie | Ulepszenia |
+|---|---|---|---|---|
+| 1 | Sześcian | 50 | szybkie, słabe strzały | Tempo (40), Moc (50) |
+| 2 | Ostrosłup | 90 | wolne, mocne strzały, duży zasięg | Moc (80), Zasięg (50) |
+| 3 | Pierścień | 70 | spowalnia trafionych | Mróz (60), Zasięg (40) |
+
+Kliknięcie postawionej wieży otwiera menu z ulepszeniami i sprzedażą (zwrot 70% włożonego złota).
+
+## Wrogowie
+
+| Bryła | Cecha | Złoto | Zabiera zdrowia |
+|---|---|---|---|
+| pomarańczowy sześcian | zwykły | 6 | 1 |
+| żółty czworościan | szybki, słaby | 5 | 1 |
+| czerwony ośmiościan | wolny, bardzo wytrzymały | 20 | 3 |
+
+## Fale
+
+Po fali nad portalem odlicza się 10 sekund. Możesz nie czekać:
+
+- **w przerwie** dostajesz 1 złota za każdą pozostałą sekundę,
+- **w trakcie fali** (gdy zostało w portalu najwyżej 10% jej wrogów) dostajesz 15 złota i 1 za każdego niepokonanego wroga, ale obie fale idą razem.
+
+## Sterowanie
+
+| Akcja | Sposób |
+|---|---|
+| anuluj budowanie lub zamknij menu wieży | `Esc` lub prawy przycisk myszy |
+| pauza i menu | `P` lub przycisk **Menu** |
+
+## Ranking
+
+Po grze wpisz imię (do 16 znaków) i wybierz **Zapisz wynik**. Liczą się przetrwane fale, potem zdrowie rdzenia, potem złoto.
