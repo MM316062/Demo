@@ -263,11 +263,175 @@ body {
   cursor: default;
 }
 
+/* Strona startowa i katalogi. */
+#screen.home {
+  background: #05060f url('/menu-background.svg') center / cover no-repeat;
+}
+
+#home-nav {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+  width: 250px;
+  height: 100vh;
+  padding: 32px 24px;
+  background: #05060fb3;
+  border-right: 1px solid #00e5ff66;
+}
+
+#home-nav h2 {
+  margin: 0 0 16px;
+  font-size: 1.3rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-shadow: 0 0 8px #00e5ff, 0 0 20px #00e5ff;
+}
+
+#home-nav button {
+  padding: 12px 18px;
+  font: inherit;
+  text-align: left;
+  color: #dff9ff;
+  background: #081426;
+  border: 1px solid #00e5ff;
+  border-radius: 4px;
+  cursor: url('/cursors/select.svg') 16 16, pointer;
+}
+
+#home-nav button:hover,
+#home-nav button[aria-current='true'] {
+  color: #05060f;
+  background: #00e5ff;
+  box-shadow: 0 0 16px #00e5ff;
+}
+
+/* Menu pauzy: równe przyciski, a porzucenie gry wyróżnione kolorem. */
+.panel[data-view='menu'] button {
+  width: 220px;
+}
+
+.panel button.danger {
+  border-color: #ff2bd6;
+}
+
+.panel.wide {
+  width: min(880px, 92vw);
+  max-width: none;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+#mode-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.panel .mode {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mode strong {
+  font-size: 1.15rem;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--shape, #33506b);
+  border-radius: 6px;
+}
+
+.card svg {
+  width: 64px;
+  height: 64px;
+  align-self: center;
+  fill: none;
+  stroke: var(--shape);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px var(--shape));
+}
+
+.card h3,
+.card h4 {
+  margin: 0;
+  text-align: center;
+}
+
+.card dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.card dd {
+  margin: 0;
+  text-align: right;
+}
+
+.card ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.card.unknown {
+  justify-content: center;
+  color: #7d93a8;
+  border-style: dashed;
+}
+
+/* Kolory jak na planszy. */
+.enemy-cube { --shape: #ff9a1f; }
+.enemy-dart { --shape: #fff23a; }
+.enemy-tank { --shape: #ff3355; }
+.tower-cube { --shape: #3fa9ff; }
+.tower-pyramid { --shape: #b14dff; }
+.tower-ring { --shape: #d8ff3a; }
+
 /* Wąskie okno: liczniki schodzą pod tytuł, żeby na niego nie nachodzić. */
 @media (max-width: 760px) {
   #stats {
     top: 52px;
     left: 20px;
     justify-content: flex-start;
+  }
+
+  /* Menu strony startowej przenosi się z boku na górę. */
+  #screen.home {
+    flex-direction: column;
+  }
+
+  #home-nav {
+    position: static;
+    flex-flow: row wrap;
+    justify-content: center;
+    width: 100%;
+    height: auto;
+    padding: 16px;
+    border-right: 0;
+    border-bottom: 1px solid #00e5ff66;
+  }
+
+  #home-nav h2 {
+    width: 100%;
+    margin: 0;
+    text-align: center;
   }
 }

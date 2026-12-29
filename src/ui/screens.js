@@ -1,14 +1,16 @@
-// Ekrany nad grą: menu, ranking, zasady i koniec gry. Otwarty ekran wstrzymuje grę.
+// Ekrany nad grą: strona startowa, tryby, bestiariusz, wieże, ranking, zasady i koniec gry.
+// Otwarty ekran wstrzymuje grę.
 import { fetchRanking, sendResult } from '../api.js';
+import { enemyCards, modeButtons, towerCards } from './catalog.js';
 
 const NAME_KEY = 'neon-td-name';
 
-export function createScreens({ onNewGame }) {
+export function createScreens({ bestiary, onNewGame }) {
   const overlay = document.querySelector('#screen');
   const views = [...overlay.querySelectorAll('[data-view]')];
   // Wszystko pod nakładką jest wtedy nieaktywne także dla klawiatury.
   const behind = ['#controls', '#stats', '#tower-menu'].map((id) => document.querySelector(id));
-  const resume = document.querySelector('#resume');
+  const nav = document.querySelector('#home-nav');
   const form = document.querySelector('#save-form');
   const nameInput = document.querySelector('#player-name');
   const status = document.querySelector('#save-status');
@@ -16,16 +18,30 @@ export function createScreens({ onNewGame }) {
   const listStatus = document.querySelector('#ranking-status');
   let current = null;
   let result = null; // wynik zakończonej gry
-  let started = false;
+  // true = strona startowa (własne tło i menu z boku), false = okno nad planszą (pauza, koniec gry).
+  let home = true;
+  document.querySelector('#mode-list').replaceChildren(...modeButtons());
+  document.querySelector('#tower-list').replaceChildren(...towerCards());
 
+  // name: otwarte okno, 'start' to sama strona startowa, 'menu' to pauza, null to gra.
   function show(name) {
     current = name;
+    if (name === 'start') home = true;
+    if (name === 'menu' || name === 'end' || !name) home = false;
     overlay.hidden = !name;
     for (const view of views) view.hidden = view.dataset.view !== name;
     for (const element of behind) element.inert = Boolean(name);
+    nav.hidden = !home;
+    overlay.classList.toggle('home', home);
     if (!name) return;
-    resume.hidden = !started || Boolean(result);
-    overlay.querySelector(`[data-view="${name}"] :is(input, button:not([hidden]))`)?.focus();
+    for (const button of nav.querySelectorAll('[data-window]')) {
+      button.setAttribute('aria-current', button.dataset.window === name);
+    }
+    overlay.scrollTop = 0; // długie ekrany zaczynamy czytać od góry
+    const target = name === 'start'
+      ? nav.querySelector('button')
+      : overlay.querySelector(`[data-view="${name}"] :is(input, button:not([hidden]))`);
+    target?.focus({ preventScroll: true });
   }
 
   async function showRanking() {
@@ -50,18 +66,38 @@ export function createScreens({ onNewGame }) {
 
   function newGame() {
     result = null;
-    started = true;
     onNewGame();
     show(null);
   }
 
+  function showBestiary() {
+    // Karty budujemy przy każdym otwarciu, bo w trakcie gry przybywa poznanych wrogów.
+    document.querySelector('#enemy-list').replaceChildren(...enemyCards(bestiary));
+    show('bestiary');
+  }
+
+  // Porzucona rozgrywka przepada: plansza wraca do stanu początkowego.
+  function quit() {
+    result = null;
+    onNewGame();
+    show('start');
+  }
+
   const actions = {
     new: newGame,
+    modes: () => show('modes'),
+    bestiary: showBestiary,
+    towers: () => show('towers'),
     resume: () => show(null),
     ranking: showRanking,
     help: () => show('help'),
-    back: () => show(result ? 'end' : 'menu'),
-    menu: () => show('menu'),
+    // Z otwartego okna wracamy tam, skąd je otwarto.
+    back: () => {
+      if (home) show('start');
+      else show(result ? 'end' : 'menu');
+    },
+    start: () => show('start'),
+    quit,
   };
   overlay.addEventListener('click', (event) => {
     const action = event.target.closest('[data-action]')?.dataset.action;
@@ -87,19 +123,23 @@ export function createScreens({ onNewGame }) {
     }
   });
 
-  show('menu');
+  show('start');
 
   return {
     get open() {
       return current !== null;
     },
+    /** Na stronie startowej planszy nie widać, więc nie trzeba jej rysować. */
+    get home() {
+      return current !== null && home;
+    },
     pause() {
       if (!current) show('menu');
     },
-    /** Esc lub P: zamyka menu, jeśli jest do czego wrócić. */
+    /** Esc lub P: zamyka pauzę albo otwarte okno. */
     back() {
-      if (current === 'ranking' || current === 'help') actions.back();
-      else if (current === 'menu' && started && !result) show(null);
+      if (current === 'menu') show(null);
+      else if (current !== 'start' && current !== 'end') actions.back();
     },
     end(game) {
       result = { waves: game.clearedWaves, lives: game.lives, gold: game.gold };

@@ -7,7 +7,8 @@ Projekt zaliczeniowy z przedmiotów **Aplikacje sieciowe i webowe** oraz **Inży
 
 **Dokumentacja:** [inżynieria oprogramowania](docs/inzynieria-oprogramowania.md) ·
 [aplikacja webowa](docs/aplikacje-webowe.md) · [plan projektu](docs/plan-projektu.md) ·
-[instrukcja gracza](docs/instrukcja-gracza.md)
+[instrukcja gracza](docs/instrukcja-gracza.md) ·
+[decyzje zespołu](docs/decyzje-zespolu.md)
 
 ## 1. Czego potrzebujesz
 

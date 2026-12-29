@@ -27,12 +27,42 @@
       <button type="button" class="sell"></button>
     </div>
     <div id="screen" hidden>
-      <section class="panel" data-view="menu">
+      <nav id="home-nav" aria-label="Menu główne">
         <h2>Neon Tower Defence</h2>
-        <button type="button" id="resume" data-action="resume">Wróć do gry</button>
-        <button type="button" data-action="new">Nowa gra</button>
+        <button type="button" data-action="modes" data-window="modes">Graj</button>
+        <button type="button" data-action="ranking" data-window="ranking">Ranking</button>
+        <button type="button" data-action="bestiary" data-window="bestiary">Bestiariusz</button>
+        <button type="button" data-action="towers" data-window="towers">Wieże</button>
+        <button type="button" data-action="help" data-window="help">Jak grać</button>
+      </nav>
+
+      <section class="panel" data-view="menu" hidden>
+        <h2>Pauza</h2>
+        <button type="button" data-action="resume">Wróć do gry</button>
+        <button type="button" data-action="modes">Nowa gra</button>
         <button type="button" data-action="ranking">Ranking</button>
+        <button type="button" data-action="bestiary">Bestiariusz</button>
+        <button type="button" data-action="towers">Wieże</button>
         <button type="button" data-action="help">Jak grać</button>
+        <button type="button" class="danger" data-action="quit">Zakończ rozgrywkę</button>
+      </section>
+
+      <section class="panel" data-view="modes" hidden>
+        <h2>Wybierz tryb gry</h2>
+        <div id="mode-list"></div>
+        <button type="button" data-action="back">Wstecz</button>
+      </section>
+
+      <section class="panel wide" data-view="bestiary" hidden>
+        <h2>Bestiariusz</h2>
+        <div id="enemy-list" class="cards"></div>
+        <button type="button" data-action="back">Wstecz</button>
+      </section>
+
+      <section class="panel wide" data-view="towers" hidden>
+        <h2>Wieże</h2>
+        <div id="tower-list" class="cards"></div>
+        <button type="button" data-action="back">Wstecz</button>
       </section>
 
       <section class="panel" data-view="help" hidden>
@@ -67,7 +97,7 @@
         <p id="save-status" aria-live="polite"></p>
         <button type="button" data-action="new">Zagraj ponownie</button>
         <button type="button" data-action="ranking">Ranking</button>
-        <button type="button" data-action="menu">Menu</button>
+        <button type="button" data-action="start">Menu główne</button>
       </section>
     </div>
     <script type="module" src="/src/main.js"></script>

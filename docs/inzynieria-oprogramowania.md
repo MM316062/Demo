@@ -19,6 +19,7 @@ Pracujemy **przyrostowo i zwinnie**: każdy etap kończy się działającą grą
 | 3 | wieże i ekonomia | nakładanie fal, ulepszenia i sprzedaż; rezygnacja z punktacji; nowe kursory |
 | 4 | menu i ranking | – |
 | 5 | porządki i dokumentacja | – |
+| 6 | strona startowa, wybór trybu, bestiariusz i opis wież | – |
 
 Model kaskadowy odrzuciliśmy, bo wymagania (np. punktacja) zmieniały się po zobaczeniu działającej gry. Dla pełnej wersji proponujemy lekki Scrum z dwutygodniowymi sprintami.
 
@@ -38,6 +39,8 @@ Model kaskadowy odrzuciliśmy, bo wymagania (np. punktacja) zmieniały się po z
 | F8 | Każdą wieżę można dwa razy ulepszyć i sprzedać za 70% włożonego złota | powinno |
 | F9 | Menu, pauza, restart | musi |
 | F10 | Zapis wyniku i ranking 10 najlepszych | powinno |
+| F11 | Strona startowa z wyborem trybu gry | powinno |
+| F12 | Bestiariusz spotkanych wrogów i katalog wież ze statystykami | może |
 
 ### 3.2 Niefunkcjonalne
 
@@ -212,9 +215,10 @@ Proponowany przepływ: gałąź na każde zadanie → pull request → przegląd
 | `state.test.js` | fale, odliczanie, wygrana i przegrana |
 | `towers.test.js` | budowanie, strzelanie, spowalnianie, premie |
 | `upgrades.test.js` | nakładanie fal, ulepszenia, sprzedaż |
+| `bestiary.test.js` | zapamiętywanie spotkanych wrogów, uszkodzony zapis |
 | `server.test.js` | walidacja, sortowanie rankingu, odporność na wstrzyknięcie SQL |
 
-Razem 31 testów (`npm test`). Interfejs i grafikę sprawdzamy ręcznie. Pokrycia kodu testami jeszcze nie mierzymy.
+Razem 35 testów (`npm test`). Interfejs i grafikę sprawdzamy ręcznie. Pokrycia kodu testami jeszcze nie mierzymy.
 
 Błąd wykryty przez test: zwrot za sprzedaż liczony jako `90 * 0.7` dawał 62 zamiast 63 (liczby zmiennoprzecinkowe); teraz mnożymy przed dzieleniem.
 
