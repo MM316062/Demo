@@ -12,6 +12,18 @@ export const WAVES = [
   ],
 ];
 
+/** Fala trybu rozbudowy: z każdą następną wrogów jest więcej i przychodzą gęściej. */
+export function generateWave(number) {
+  const interval = Math.max(1.1 - 0.04 * number, 0.4);
+  const groups = [{ type: 'cube', count: 4 + number, interval }];
+  if (number >= 3) groups.push({ type: 'dart', count: 2 * (number - 2), interval: interval * 0.6 });
+  if (number >= 5) groups.push({ type: 'tank', count: Math.floor((number - 3) / 2), interval: interval * 2 });
+  return groups;
+}
+
+/** Mnożnik wytrzymałości wrogów w trybie rozbudowy. */
+export const hpFactor = (number) => 1.12 ** (number - 1);
+
 /** Rozwija grupy w listę pojedynczych pojawień: który wróg i w której sekundzie fali. */
 export function buildSpawnQueue(groups) {
   const queue = [];

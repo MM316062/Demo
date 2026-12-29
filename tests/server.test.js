@@ -53,4 +53,13 @@ describe('API rankingu', () => {
     const ranking = await (await fetch(`${url}/api/ranking`)).json();
     expect(ranking.map((row) => row.name)).toContain(name);
   });
+
+  it('prowadzi osobny ranking dla każdego trybu', async () => {
+    expect((await send({ name: 'Ula', waves: 12, lives: 0, gold: 3, mode: 'expand' })).status).toBe(201);
+    expect((await send({ ...good, mode: 'inny' })).status).toBe(400);
+    const expand = await (await fetch(`${url}/api/ranking?mode=expand`)).json();
+    const core = await (await fetch(`${url}/api/ranking`)).json();
+    expect(expand.map((row) => row.name)).toEqual(['Ula']);
+    expect(core.map((row) => row.name)).not.toContain('Ula');
+  });
 });

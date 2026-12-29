@@ -1,6 +1,5 @@
 // Bryły wież, promienie strzałów i okrąg zasięgu.
 import * as THREE from 'three';
-import { cellToWorld } from '../game/map.js';
 import { TOWER_TYPES, getTowerStats } from '../game/towers.js';
 import { neonShape } from './neon.js';
 
@@ -53,7 +52,7 @@ export function createTowerView() {
     sync(game, time) {
       towers.sync(game.towers, (tower) => {
         const mesh = MODELS[tower.type].clone();
-        const { x, z } = cellToWorld(tower.col, tower.row);
+        const { x, z } = game.map.cellToWorld(tower.col, tower.row);
         mesh.position.set(x, 0, z);
         return mesh;
       });
@@ -65,7 +64,7 @@ export function createTowerView() {
       }
 
       beams.sync(game.shots, (shot) => {
-        const from = cellToWorld(shot.col, shot.row);
+        const from = game.map.cellToWorld(shot.col, shot.row);
         const geometry = new THREE.BufferGeometry().setFromPoints([
           new THREE.Vector3(from.x, MUZZLE_HEIGHT, from.z),
           new THREE.Vector3(shot.to.x, 0.45, shot.to.z),
@@ -77,10 +76,10 @@ export function createTowerView() {
       });
     },
     /** tower = { type, col, row, upgrades? } albo null, żeby ukryć okrąg. */
-    showRange(info) {
+    showRange(info, map) {
       range.visible = Boolean(info);
       if (!info) return;
-      const { x, z } = cellToWorld(info.col, info.row);
+      const { x, z } = map.cellToWorld(info.col, info.row);
       range.position.set(x, 0.07, z);
       range.scale.setScalar(getTowerStats(info).range);
       range.material.color.set(TOWER_COLORS[info.type]);

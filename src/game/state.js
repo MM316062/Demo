@@ -1,9 +1,10 @@
 // Stan rozgrywki i jego zmiany w czasie. Bez grafiki i bez DOM.
 import { ENEMY_TYPES } from './enemies.js';
 import { fireTowers } from './combat.js';
-import { PATH_LENGTH, isBuildable } from './map.js';
+import { createExpandingMap } from './expandingMap.js';
+import { STATIC_MAP } from './map.js';
 import { TOWER_TYPES, getSellValue } from './towers.js';
-import { WAVES, buildSpawnQueue } from './waves.js';
+import { WAVES, buildSpawnQueue, generateWave, hpFactor } from './waves.js';
 
 export const START_LIVES = 20;
 export const WAVE_BREAK = 10; // sekundy przerwy między falami
@@ -14,11 +15,24 @@ export const RISK_GOLD = 1; // ...plus za każdego niepokonanego wtedy wroga
 // Falę można dołożyć, gdy z poprzedniej została do wypuszczenia najwyżej taka część.
 export const OVERLAP_SHARE = 0.1;
 
+export const TILE_EVERY = 3; // w trybie rozbudowy: co tyle fal nowy klocek
+export const START_TILES = 2; // klocki dokładane przed pierwszą falą
+
+const getWave = (game, number) => (game.mode === 'expand' ? generateWave(number) : WAVES[number - 1]);
+/** Liczba fal do wygrania; tryb rozbudowy nie ma końca. */
+export const waveCount = (game) => (game.mode === 'expand' ? Infinity : WAVES.length);
+
 /**
  * status: 'ready' (przerwa przed falą), 'wave' (trwa fala), 'won', 'lost'.
  */
-export function createGame() {
+export function createGame({ mode = 'core', random = Math.random } = {}) {
+  const map = mode === 'expand' ? createExpandingMap() : STATIC_MAP;
   return {
+    mode,
+    map,
+    random,
+    picks: mode === 'expand' ? START_TILES : 0, // ile klocków gracz ma jeszcze dołożyć
+    offer: mode === 'expand' ? map.createOffers(random) : null, // klocki do wyboru
     status: 'ready',
     lives: START_LIVES,
     gold: START_GOLD,
@@ -36,10 +50,12 @@ export function createGame() {
 }
 
 export function canStartWave(game) {
-  if (game.wave >= WAVES.length) return false;
+  if (game.offer || game.wave >= waveCount(game)) return false;
   if (game.status === 'ready') return true;
   if (game.status !== 'wave') return false;
-  const total = WAVES[game.wave - 1].reduce((sum, group) => sum + group.count, 0);
+  // Przed wyborem klocka nie można dołożyć kolejnej fali: mapa musi się opróżnić.
+  if (game.mode === 'expand' && game.wave % TILE_EVERY === 0) return false;
+  const total = getWave(game, game.wave).reduce((sum, group) => sum + group.count, 0);
   const waiting = game.queue.filter((item) => item.wave === game.wave).length;
   return waiting <= Math.ceil(total * OVERLAP_SHARE);
 }
@@ -63,8 +79,15 @@ export function startWave(game) {
   // W trakcie fali zegar biegnie dalej, a nowi wrogowie dołączają do kolejki.
   if (game.status === 'ready') game.time = 0;
   const wave = game.wave + 1;
-  const added = buildSpawnQueue(WAVES[game.wave])
-    .map((item) => ({ ...item, at: item.at + game.time, wave }));
+  const factor = game.mode === 'expand' ? hpFactor(wave) : 1;
+  // Przy dwóch bramach wrogowie wychodzą z nich na przemian.
+  const added = buildSpawnQueue(getWave(game, wave)).map((item, i) => ({
+    ...item,
+    at: item.at + game.time,
+    wave,
+    route: i % game.map.routes.length,
+    maxHp: Math.round(ENEMY_TYPES[item.type].hp * factor),
+  }));
   game.queue = [...game.queue, ...added].sort((a, b) => a.at - b.at);
   game.wave = wave;
   game.countdown = null;
@@ -79,7 +102,7 @@ export function getTowerAt(game, col, row) {
 const isActive = (game) => game.status === 'ready' || game.status === 'wave';
 
 export function canBuild(game, type, col, row) {
-  return isActive(game) && isBuildable(col, row) && !getTowerAt(game, col, row)
+  return isActive(game) && game.map.isBuildable(col, row) && !getTowerAt(game, col, row)
     && game.gold >= TOWER_TYPES[type].cost;
 }
 
@@ -107,6 +130,18 @@ export function sellTower(game, tower) {
   return true;
 }
 
+/** Dokłada wybrany klocek mapy (tryb rozbudowy). */
+export function chooseTile(game, index) {
+  const offer = game.offer?.[index];
+  if (!offer || !isActive(game)) return false;
+  game.map.place(offer);
+  game.picks -= 1;
+  game.offer = game.picks > 0 ? game.map.createOffers(game.random) : null;
+  // Po wyborze w trakcie gry rusza zwykłe odliczanie; przed pierwszą falą gracz startuje sam.
+  if (!game.offer && game.wave > 0) game.countdown = WAVE_BREAK;
+  return true;
+}
+
 /** Przesuwa grę o dt sekund. */
 export function update(game, dt) {
   // Promienie gasną także po zakończeniu fali.
@@ -123,9 +158,9 @@ export function update(game, dt) {
   game.time += dt;
 
   while (game.queue.length && game.queue[0].at <= game.time) {
-    const { type, wave } = game.queue.shift();
+    const { type, wave, route, maxHp } = game.queue.shift();
     game.enemies.push({
-      id: game.nextId++, type, wave, hp: ENEMY_TYPES[type].hp, distance: 0, slow: 1, slowFor: 0,
+      id: game.nextId++, type, wave, route, maxHp, hp: maxHp, distance: 0, slow: 1, slowFor: 0,
     });
   }
 
@@ -133,7 +168,7 @@ export function update(game, dt) {
     const { speed, damage } = ENEMY_TYPES[enemy.type];
     enemy.distance += speed * (enemy.slowFor > 0 ? enemy.slow : 1) * dt;
     enemy.slowFor -= dt;
-    if (enemy.distance < PATH_LENGTH) return true;
+    if (enemy.distance < game.map.routes[enemy.route ?? 0].length) return true;
     game.lives = Math.max(game.lives - damage, 0);
     return false;
   });
@@ -151,7 +186,14 @@ export function update(game, dt) {
     game.queue = [];
     game.enemies = [];
   } else if (!game.queue.length && !game.enemies.length) {
-    game.status = game.wave === WAVES.length ? 'won' : 'ready';
-    if (game.status === 'ready') game.countdown = WAVE_BREAK;
+    game.status = game.wave === waveCount(game) ? 'won' : 'ready';
+    if (game.status !== 'ready') return;
+    if (game.mode === 'expand' && game.wave % TILE_EVERY === 0) {
+      game.picks = 1;
+      game.offer = game.map.createOffers(game.random);
+      game.countdown = null; // czekamy na decyzję gracza
+    } else {
+      game.countdown = WAVE_BREAK;
+    }
   }
 }

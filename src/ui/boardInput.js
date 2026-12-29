@@ -1,6 +1,5 @@
 // Mysz na planszy: podświetlenie pola, budowanie, otwieranie menu wieży i wybór kursora.
 import * as THREE from 'three';
-import { cellToWorld, worldToCell } from '../game/map.js';
 import { buildTower, canBuild, getTowerAt } from '../game/state.js';
 import { COLORS } from '../render/neon.js';
 
@@ -26,7 +25,7 @@ export function createBoardInput({ scene, camera, renderer, towerView, towerMenu
     pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointer, camera);
 
-    return raycaster.ray.intersectPlane(ground, hit) ? worldToCell(hit.x, hit.z) : null;
+    return raycaster.ray.intersectPlane(ground, hit) ? getGame().map.worldToCell(hit.x, hit.z) : null;
   }
 
   let hovered = null;
@@ -57,7 +56,7 @@ export function createBoardInput({ scene, camera, renderer, towerView, towerMenu
 
   // Gdzie na ekranie (w pikselach) widać środek wieży.
   function towerOnScreen({ col, row }) {
-    const { x, z } = cellToWorld(col, row);
+    const { x, z } = getGame().map.cellToWorld(col, row);
     const point = new THREE.Vector3(x, 0.4, z).project(camera);
     const rect = renderer.domElement.getBoundingClientRect();
     return {
@@ -76,7 +75,7 @@ export function createBoardInput({ scene, camera, renderer, towerView, towerMenu
 
     highlight.visible = building;
     if (building) {
-      const { x, z } = cellToWorld(hovered.col, hovered.row);
+      const { x, z } = getGame().map.cellToWorld(hovered.col, hovered.row);
       highlight.position.set(x, 0.06, z);
       highlight.material.color.set(free ? COLORS.core : COLORS.blocked);
     }
@@ -90,7 +89,7 @@ export function createBoardInput({ scene, camera, renderer, towerView, towerMenu
     let ranged = towerMenu.tower;
     if (!ranged && tower && tower !== justBuilt) ranged = tower;
     if (!ranged && free) ranged = { type: hud.selected, ...hovered };
-    towerView.showRange(ranged ?? null);
+    towerView.showRange(ranged ?? null, getGame().map);
   }
 
   return {

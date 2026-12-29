@@ -6,7 +6,7 @@ async function request(url, options) {
   return body;
 }
 
-export const fetchRanking = () => request('/api/ranking');
+export const fetchRanking = (mode) => request(`/api/ranking?mode=${encodeURIComponent(mode)}`);
 
 export const sendResult = (result) => request('/api/results', {
   method: 'POST',

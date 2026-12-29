@@ -6,15 +6,17 @@ import { createEnemyView } from './render/enemyView.js';
 import { createCountdownView } from './render/countdownView.js';
 import { createTowerView } from './render/towerView.js';
 import {
-  createGame, sellTower, startWave, update, upgradeTower,
+  chooseTile, createGame, sellTower, startWave, update, upgradeTower,
 } from './game/state.js';
 import { createHud } from './ui/hud.js';
 import { createTowerMenu } from './ui/towerMenu.js';
 import { createScreens } from './ui/screens.js';
 import { createBestiary } from './game/bestiary.js';
 import { createBoardInput } from './ui/boardInput.js';
+import { createTilePicker } from './ui/tilePicker.js';
+import { createCameraControls } from './ui/cameraControls.js';
 
-const { scene, camera, renderer, render } = createScene(document.querySelector('#game'));
+const { scene, camera, renderer, frame, view, render } = createScene(document.querySelector('#game'));
 const mapView = createMapView();
 scene.add(mapView.group);
 const enemyView = createEnemyView();
@@ -33,14 +35,19 @@ const towerMenu = createTowerMenu({
   onUpgrade: (tower, index) => upgradeTower(game, tower, index),
   onSell: (tower) => sellTower(game, tower),
 });
-function restart() {
-  game = createGame();
+const tilePicker = createTilePicker({
+  onChoose: (index) => chooseTile(game, index),
+  onPreview: (offer) => mapView.showPreview(offer),
+});
+/** Nowa rozgrywka; bez podania trybu zostaje ten sam. */
+function restart(mode = game.mode) {
+  game = createGame({ mode });
   enemyView.clear();
   towerMenu.close();
   hud.clearSelection();
+  view.reset();
 }
 const bestiary = createBestiary(window.localStorage);
-// Na razie jest jeden tryb gry, więc każdy wybór zaczyna tę samą rozgrywkę.
 const screens = createScreens({ bestiary, onNewGame: restart });
 document.querySelector('#menu-button').addEventListener('click', () => screens.pause());
 window.addEventListener('keydown', (event) => {
@@ -56,6 +63,7 @@ window.addEventListener('keydown', (event) => {
   }
 });
 
+createCameraControls({ canvas: renderer.domElement, view, isPaused: () => screens.open });
 const boardInput = createBoardInput({
   scene, camera, renderer, towerView, towerMenu, hud, getGame: () => game,
 });
@@ -75,9 +83,11 @@ renderer.setAnimationLoop((milliseconds) => {
     status = game.status;
     if (status === 'won' || status === 'lost') screens.end(game);
   }
-  mapView.update(time);
-  enemyView.sync(game.enemies, time);
-  countdownView.update(game.countdown);
+  mapView.update(game.map, time);
+  frame(game.map.bounds(), Boolean(game.offer) && window.innerWidth > 760);
+  enemyView.sync(game.enemies, time, game.map);
+  countdownView.update(game.countdown, game.map.routes[0].pointAt(0));
+  tilePicker.update(game);
   hud.update(game);
   towerView.sync(game, time);
   boardInput.update();

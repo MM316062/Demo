@@ -1,5 +1,6 @@
 // Dane i logika mapy. Ten plik nie wie nic o grafice (brak importu Three.js),
 // dzięki czemu można go testować bez przeglądarki.
+import { createPath } from './path.js';
 
 export const COLS = 16;
 export const ROWS = 10;
@@ -58,15 +59,19 @@ export function isBuildable(col, row) {
   return col >= 0 && col < COLS && row >= 0 && row < ROWS && !isPath(col, row);
 }
 
-// Każde pole ma bok 1, więc długość ścieżki to liczba kroków między polami.
-export const PATH_LENGTH = PATH_CELLS.length - 1;
+const MAIN_PATH = createPath(PATH_CELLS, cellToWorld);
+export const PATH_LENGTH = MAIN_PATH.length;
 
 /** Pozycja w świecie 3D po przejściu podanego dystansu od startu. */
-export function getPointAlongPath(distance) {
-  const clamped = Math.min(Math.max(distance, 0), PATH_LENGTH);
-  const index = Math.min(Math.floor(clamped), PATH_LENGTH - 1);
-  const t = clamped - index;
-  const a = cellToWorld(PATH_CELLS[index].col, PATH_CELLS[index].row);
-  const b = cellToWorld(PATH_CELLS[index + 1].col, PATH_CELLS[index + 1].row);
-  return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t };
-}
+export const getPointAlongPath = (distance) => MAIN_PATH.pointAt(distance);
+
+/** Mapa przygotowana przez dewelopera, w tej samej postaci co mapa rozbudowywana. */
+export const STATIC_MAP = {
+  version: 1,
+  cellToWorld,
+  worldToCell,
+  isPath,
+  isBuildable,
+  routes: [MAIN_PATH],
+  bounds: () => ({ minX: -COLS / 2, maxX: COLS / 2, minZ: -ROWS / 2, maxZ: ROWS / 2 }),
+};

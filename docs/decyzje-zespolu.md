@@ -28,16 +28,21 @@ Nakład pracy (mały / średni / duży) to wstępne oszacowanie, nie pomiar. Wyn
 
 ## 3. Tryby gry
 
-W demie jest tylko **Obrona rdzenia**. Kandydaci:
+W demie są dwa przykłady: **Obrona rdzenia** (poziomy i fale przygotowane ręcznie, miejsce na fabułę) i **Rozbudowa sieci** (losowe elementy mapy, fale bez końca). Kolejni kandydaci:
 
 | Tryb | Na czym polega | Nakład |
 |---|---|---|
 | Kampania | kolejne poziomy, rosnąca trudność | średni (potrzebne mapy) |
-| Nieskończony | fale bez końca, liczy się, jak daleko dojdziesz | mały |
 | Wyzwania | ograniczenia, np. tylko dwa typy wież | mały |
 | Piaskownica | nieograniczone złoto, do testowania | mały |
 
-**Propozycja:** kampania i tryb nieskończony. Uwaga: ranking trzeba wtedy prowadzić osobno dla każdego trybu.
+**Propozycja:** kampania i rozbudowa sieci.
+
+### Dwa rozwinięte przykłady
+
+**Wyzwanie dnia.** Rozbudowa sieci, w której wszyscy gracze dostają danego dnia te same losowania (ziarno z daty). Liczy się, kto dojdzie dalej przy tych samych szansach; ranking zeruje się co dzień. Nakład: mały – losowanie da się już podmienić, trzeba dodać ziarno z serwera i datę w rankingu.
+
+**Włamanie.** Odwrócone role: obrona stoi gotowa, a gracz za ograniczony budżet układa oddział brył i próbuje przebić się do rdzenia. Te same bryły i wieże, inne myślenie. Nakład: średni – potrzebne przygotowane układy obrony, ekran składania oddziału i balans kosztów wrogów.
 
 ## 4. Wybór poziomu (dla kampanii)
 

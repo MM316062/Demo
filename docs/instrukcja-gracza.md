@@ -2,7 +2,12 @@
 
 ## Cel
 
-Obroń **rdzeń** (zielony, na końcu ścieżki) przed 5 falami brył. Rdzeń ma 20 punktów zdrowia.
+Obroń **rdzeń** (zielony, na końcu ścieżki) przed falami brył. Rdzeń ma 20 punktów zdrowia.
+
+## Tryby gry
+
+- **Obrona rdzenia:** przygotowana mapa i 5 fal. Przetrwaj wszystkie, żeby wygrać.
+- **Rozbudowa sieci:** fale bez końca. Zaczynasz od kwadratu 3×3 z rdzeniem i przed pierwszą falą dokładasz dwa elementy, a potem jeden po każdej trzeciej fali. Masz do wyboru najwyżej 3 losowe elementy; po najechaniu na kartę widać na planszy, gdzie trafi. Od czwartego elementu mogą trafić się rozwidlenia: wtedy wrogowie wychodzą na przemian z dwóch bram (A i B). Z każdą falą wrogów jest więcej i są wytrzymalsi.
 
 ## Start
 
@@ -41,9 +46,12 @@ Po fali nad portalem odlicza się 10 sekund. Możesz nie czekać:
 
 | Akcja | Sposób |
 |---|---|
+| przybliż i oddal mapę | kółko myszy, `+` i `-` albo przyciski z lewej |
+| przesuń mapę | przeciągnij myszą, `WASD` lub strzałki |
+| pokaż całą mapę | `0` lub przycisk ⛶ |
 | anuluj budowanie lub zamknij menu wieży | `Esc` lub prawy przycisk myszy |
 | pauza i menu (**Zakończ rozgrywkę** porzuca grę i wraca na stronę startową) | `P` lub przycisk **Menu** |
 
 ## Ranking
 
-Po grze wpisz imię (do 16 znaków) i wybierz **Zapisz wynik**. Liczą się przetrwane fale, potem zdrowie rdzenia, potem złoto.
+Po grze wpisz imię (do 16 znaków) i wybierz **Zapisz wynik**. Każdy tryb ma osobny ranking. Liczą się przetrwane fale, potem zdrowie rdzenia, potem złoto.

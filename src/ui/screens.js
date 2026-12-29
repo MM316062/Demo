@@ -1,6 +1,7 @@
 // Ekrany nad grą: strona startowa, tryby, bestiariusz, wieże, ranking, zasady i koniec gry.
 // Otwarty ekran wstrzymuje grę.
 import { fetchRanking, sendResult } from '../api.js';
+import { GAME_MODES } from '../game/modes.js';
 import { enemyCards, modeButtons, towerCards } from './catalog.js';
 
 const NAME_KEY = 'neon-td-name';
@@ -9,7 +10,7 @@ export function createScreens({ bestiary, onNewGame }) {
   const overlay = document.querySelector('#screen');
   const views = [...overlay.querySelectorAll('[data-view]')];
   // Wszystko pod nakładką jest wtedy nieaktywne także dla klawiatury.
-  const behind = ['#controls', '#stats', '#tower-menu'].map((id) => document.querySelector(id));
+  const behind = ['#controls', '#stats', '#tower-menu', '#tile-picker', '#view-buttons'].map((id) => document.querySelector(id));
   const nav = document.querySelector('#home-nav');
   const form = document.querySelector('#save-form');
   const nameInput = document.querySelector('#player-name');
@@ -18,6 +19,7 @@ export function createScreens({ bestiary, onNewGame }) {
   const listStatus = document.querySelector('#ranking-status');
   let current = null;
   let result = null; // wynik zakończonej gry
+  let mode = GAME_MODES[0].id; // tryb ostatnio rozpoczętej gry
   // true = strona startowa (własne tło i menu z boku), false = okno nad planszą (pauza, koniec gry).
   let home = true;
   document.querySelector('#mode-list').replaceChildren(...modeButtons());
@@ -44,12 +46,26 @@ export function createScreens({ bestiary, onNewGame }) {
     target?.focus({ preventScroll: true });
   }
 
-  async function showRanking() {
+  const tabs = document.querySelector('#ranking-modes');
+  tabs.replaceChildren(...GAME_MODES.map(({ id, name }) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = name;
+    button.dataset.action = 'ranking';
+    button.dataset.ranking = id;
+    return button;
+  }));
+  let rankingMode = mode;
+
+  async function showRanking(wanted = mode) {
+    rankingMode = wanted;
+    for (const tab of tabs.children) tab.setAttribute('aria-pressed', tab.dataset.ranking === wanted);
     show('ranking');
     list.replaceChildren();
     listStatus.textContent = 'Ładowanie…';
     try {
-      const rows = await fetchRanking();
+      const rows = await fetchRanking(wanted);
+      if (rankingMode !== wanted) return; // gracz zdążył przełączyć tryb
       listStatus.textContent = rows.length ? '' : 'Ranking jest jeszcze pusty.';
       list.replaceChildren(...rows.map((row, index) => {
         const tr = document.createElement('tr');
@@ -64,9 +80,11 @@ export function createScreens({ bestiary, onNewGame }) {
     }
   }
 
-  function newGame() {
+  // chosen = tryb z ekranu wyboru; "Zagraj ponownie" powtarza poprzedni.
+  function newGame(chosen) {
+    mode = chosen ?? mode;
     result = null;
-    onNewGame();
+    onNewGame(mode);
     show(null);
   }
 
@@ -100,8 +118,10 @@ export function createScreens({ bestiary, onNewGame }) {
     quit,
   };
   overlay.addEventListener('click', (event) => {
-    const action = event.target.closest('[data-action]')?.dataset.action;
-    if (action) actions[action]();
+    const target = event.target.closest('[data-action]');
+    if (!target) return;
+    const { action } = target.dataset;
+    actions[action](target.dataset.mode ?? target.dataset.ranking);
   });
 
   form.addEventListener('submit', async (event) => {
@@ -142,7 +162,7 @@ export function createScreens({ bestiary, onNewGame }) {
       else if (current !== 'start' && current !== 'end') actions.back();
     },
     end(game) {
-      result = { waves: game.clearedWaves, lives: game.lives, gold: game.gold };
+      result = { mode: game.mode, waves: game.clearedWaves, lives: game.lives, gold: game.gold };
       document.querySelector('#end-title').textContent =
         game.status === 'won' ? 'Rdzeń obroniony!' : 'Rdzeń zniszczony';
       document.querySelector('#end-summary').textContent =
