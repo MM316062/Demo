@@ -11,6 +11,7 @@ import {
 import { createHud } from './ui/hud.js';
 import { createTowerMenu } from './ui/towerMenu.js';
 import { createScreens } from './ui/screens.js';
+import { createBestiary } from './game/bestiary.js';
 import { createBoardInput } from './ui/boardInput.js';
 
 const { scene, camera, renderer, render } = createScene(document.querySelector('#game'));
@@ -38,7 +39,9 @@ function restart() {
   towerMenu.close();
   hud.clearSelection();
 }
-const screens = createScreens({ onNewGame: restart });
+const bestiary = createBestiary(window.localStorage);
+// Na razie jest jeden tryb gry, więc każdy wybór zaczyna tę samą rozgrywkę.
+const screens = createScreens({ bestiary, onNewGame: restart });
 document.querySelector('#menu-button').addEventListener('click', () => screens.pause());
 window.addEventListener('keydown', (event) => {
   if (event.target instanceof HTMLInputElement) return; // P w imieniu gracza to zwykła litera
@@ -66,6 +69,7 @@ renderer.setAnimationLoop((milliseconds) => {
   previous = time;
 
   if (!screens.open) update(game, dt);
+  bestiary.meet(game.enemies);
   // Ekran końca pokazujemy raz, w chwili zakończenia gry.
   if (game.status !== status) {
     status = game.status;
@@ -77,5 +81,5 @@ renderer.setAnimationLoop((milliseconds) => {
   hud.update(game);
   towerView.sync(game, time);
   boardInput.update();
-  render();
+  if (!screens.home) render();
 });

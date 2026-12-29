@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <!-- Własne tło strony startowej: scena z rozgrywki w stylu neonowych brył. -->
+  <style>
+    .shape { fill: #080b1a; stroke-width: 2.5; stroke-linejoin: round; filter: url(#glow); }
+    .line { fill: none; stroke-width: 2.5; stroke-linejoin: round; filter: url(#glow); }
+    .blue { stroke: #3fa9ff; } .purple { stroke: #b14dff; } .lime { stroke: #d8ff3a; }
+    .orange { stroke: #ff9a1f; } .yellow { stroke: #fff23a; } .red { stroke: #ff3355; }
+    .pink { stroke: #ff2bd6; } .green { stroke: #39ff88; } .decor { stroke: #6a3cff; opacity: .55; }
+    /* Ruch tylko wtedy, gdy użytkownik nie ograniczył animacji w systemie. */
+    @media (prefers-reduced-motion: no-preference) {
+      .flow { animation: flow 1.6s linear infinite; }
+      .beam { animation: beam 1.1s ease-in-out infinite; }
+      .bob { animation: bob 2.4s ease-in-out infinite; }
+      .pulse { animation: pulse 3s ease-in-out infinite; }
+      .late { animation-delay: -.6s; }
+    }
+    @keyframes flow { to { stroke-dashoffset: -40; } }
+    @keyframes beam { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+    @keyframes bob { 50% { transform: translateY(-9px); } }
+    @keyframes pulse { 50% { opacity: .5; } }
+  </style>
+  <defs>
+    <filter id="glow" filterUnits="userSpaceOnUse" x="0" y="0" width="1600" height="900">
+      <feGaussianBlur stdDeviation="5" result="blur"/>
+      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <radialGradient id="sky" cx="50%" cy="38%" r="75%">
+      <stop offset="0" stop-color="#111a3d"/>
+      <stop offset="1" stop-color="#05060f"/>
+    </radialGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#sky)"/>
+
+  <!-- Siatka planszy w perspektywie -->
+  <g stroke="#16305c" stroke-width="1.5" fill="none">
+    <path d="M0 330H1600M0 370H1600M0 420H1600M0 485H1600M0 570H1600M0 680H1600M0 820H1600"/>
+    <path d="M800 250 -900 900M800 250 -560 900M800 250 -220 900M800 250 120 900M800 250 460 900M800 250V900M800 250 1140 900M800 250 1480 900M800 250 1820 900M800 250 2160 900M800 250 2500 900"/>
+  </g>
+
+  <!-- Bryły w oddali -->
+  <g class="line decor">
+    <path d="M520 190l34-14 34 14v60l-34 14-34-14zM520 190l34 14 34-14M554 204v60"/>
+    <path d="M1010 150l26-11 26 11v96l-26 11-26-11zM1010 150l26 11 26-11M1036 161v96"/>
+    <path d="M1420 200l30-12 30 12v44l-30 12-30-12zM1420 200l30 12 30-12M1450 212v44"/>
+    <path d="M240 130l20-8 20 8v28l-20 8-20-8zM240 130l20 8 20-8M260 138v28"/>
+  </g>
+
+  <!-- Scena przesunięta w prawo, żeby menu z boku jej nie zasłaniało -->
+  <g transform="translate(220 120) scale(.85)">
+  <!-- Ścieżka od portalu do rdzenia -->
+  <path d="M250 800H600L680 640H980L1060 760H1270L1360 610" fill="none" stroke="#00e5ff" stroke-opacity=".12" stroke-width="54" stroke-linejoin="round"/>
+  <path class="line flow" stroke="#00e5ff" stroke-dasharray="14 26" d="M250 800H600L680 640H980L1060 760H1270L1360 610"/>
+
+  <!-- Portal -->
+  <g class="pulse">
+    <path class="shape pink" d="M250 718l52 30v60l-52 30-52-30v-60z"/>
+    <path class="line pink" d="M250 744l30 17v34l-30 17-30-17v-34z"/>
+  </g>
+
+  <!-- Rdzeń -->
+  <g class="pulse late">
+    <path class="shape green" d="M1370 520l66 62-66 78-66-78z"/>
+    <path class="line green" d="M1304 582l66 26 66-26M1370 520v140"/>
+  </g>
+
+  <!-- Promienie strzałów -->
+  <g class="line">
+    <path class="beam blue" d="M520 672 462 792"/>
+    <path class="beam late purple" d="M845 486 790 626"/>
+    <path class="beam lime" d="M1180 650 1150 750"/>
+  </g>
+
+  <!-- Wieża: sześcian -->
+  <g class="shape blue">
+    <path d="M470 722l50-20 50 20v18l-50 20-50-20z"/>
+    <path d="M490 660l30-13 30 13v34l-30 13-30-13z"/>
+    <path class="line" d="M490 660l30 13 30-13M520 673v34M470 722l50 20 50-20"/>
+  </g>
+  <!-- Wieża: ostrosłup -->
+  <g class="shape purple">
+    <path d="M795 560l50-20 50 20v18l-50 20-50-20z"/>
+    <path d="M845 462l36 82-36 16-36-16z"/>
+    <path class="line" d="M845 462v98M795 560l50 20 50-20"/>
+  </g>
+  <!-- Wieża: pierścień -->
+  <g class="shape lime">
+    <path d="M1162 612h36l19 33-19 33h-36l-19-33z"/>
+    <path class="line" d="M1171 629h18l9 16-9 16h-18l-9-16z"/>
+    <path d="M1130 684l50-20 50 20v18l-50 20-50-20z"/>
+    <path class="line" d="M1130 684l50 20 50-20"/>
+  </g>
+
+  <!-- Wrogowie: sześciany, czworościan, ośmiościan -->
+  <g class="shape orange">
+    <g class="bob"><path d="M432 772l30-12 30 12v32l-30 12-30-12zM432 772l30 12 30-12M462 784v32"/></g>
+    <g class="bob late"><path d="M340 778l24-10 24 10v26l-24 10-24-10zM340 778l24 10 24-10M364 788v26"/></g>
+  </g>
+  <g class="shape yellow bob late">
+    <path d="M790 598l34 56h-68zM790 598l8 68 26-12M756 654l42 12"/>
+  </g>
+  <g class="shape red bob">
+    <path d="M1150 706l44 46-44 48-44-48zM1106 752l44 16 44-16M1150 706v94"/>
+  </g>
+  </g>
+</svg>

@@ -6,7 +6,7 @@ Obroń **rdzeń** (zielony, na końcu ścieżki) przed 5 falami brył. Rdzeń ma
 
 ## Start
 
-W menu wybierz **Nowa gra**. Masz 150 złota – postaw wieże i kliknij **Start fali 1**.
+Na stronie startowej wybierz **Graj**, a potem tryb gry. Masz 150 złota – postaw wieże i kliknij **Start fali 1**.
 
 ## Wieże
 
@@ -28,6 +28,8 @@ Kliknięcie postawionej wieży otwiera menu z ulepszeniami i sprzedażą (zwrot 
 | żółty czworościan | szybki, słaby | 5 | 1 |
 | czerwony ośmiościan | wolny, bardzo wytrzymały | 20 | 3 |
 
+W **Bestiariuszu** znajdziesz opisy i statystyki wrogów, których już spotkałeś, a w zakładce **Wieże** – wszystkich wież i ich ulepszeń.
+
 ## Fale
 
 Po fali nad portalem odlicza się 10 sekund. Możesz nie czekać:
@@ -40,7 +42,7 @@ Po fali nad portalem odlicza się 10 sekund. Możesz nie czekać:
 | Akcja | Sposób |
 |---|---|
 | anuluj budowanie lub zamknij menu wieży | `Esc` lub prawy przycisk myszy |
-| pauza i menu | `P` lub przycisk **Menu** |
+| pauza i menu (**Zakończ rozgrywkę** porzuca grę i wraca na stronę startową) | `P` lub przycisk **Menu** |
 
 ## Ranking
 
