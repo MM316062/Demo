@@ -5,4 +5,9 @@ export const GAME_MODES = [
     name: 'Obrona rdzenia',
     description: 'Jedna mapa, stała ścieżka i 5 fal. Przetrwaj wszystkie, zanim rdzeń straci zdrowie.',
   },
+  {
+    id: 'expand',
+    name: 'Rozbudowa sieci',
+    description: 'Zaczynasz od rdzenia i co 3 fale dokładasz losowy fragment mapy. Fale nie mają końca.',
+  },
 ];

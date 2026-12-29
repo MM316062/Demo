@@ -13,21 +13,27 @@ export function openDatabase(path) {
       created_at TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
     )
   `);
+  // Starsza baza nie ma kolumny z trybem: dopisujemy ją, a dawne wyniki to tryb "core".
+  const columns = db.prepare('PRAGMA table_info(results)').all();
+  if (!columns.some((column) => column.name === 'mode')) {
+    db.exec("ALTER TABLE results ADD COLUMN mode TEXT NOT NULL DEFAULT 'core'");
+  }
 
   // Znaki "?" to parametry: wartości od gracza nigdy nie są sklejane z kodem SQL.
-  const insert = db.prepare('INSERT INTO results (name, waves, lives, gold) VALUES (?, ?, ?, ?)');
+  const insert = db.prepare('INSERT INTO results (name, waves, lives, gold, mode) VALUES (?, ?, ?, ?, ?)');
   const top = db.prepare(`
     SELECT id, name, waves, lives, gold FROM results
+    WHERE mode = ?
     ORDER BY waves DESC, lives DESC, gold DESC, id ASC
     LIMIT ?
   `);
 
   return {
-    addResult({ name, waves, lives, gold }) {
-      return Number(insert.run(name, waves, lives, gold).lastInsertRowid);
+    addResult({ name, waves, lives, gold, mode }) {
+      return Number(insert.run(name, waves, lives, gold, mode).lastInsertRowid);
     },
-    getRanking(limit) {
-      return top.all(limit).map((row) => ({ ...row }));
+    getRanking(limit, mode) {
+      return top.all(mode, limit).map((row) => ({ ...row }));
     },
     close: () => db.close(),
   };

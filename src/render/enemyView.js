@@ -1,7 +1,5 @@
 // Bryły wrogów. Co klatkę dopasowuje obiekty 3D do listy wrogów ze stanu gry.
 import * as THREE from 'three';
-import { ENEMY_TYPES } from '../game/enemies.js';
-import { getPointAlongPath } from '../game/map.js';
 import { neonShape } from './neon.js';
 
 // Po jednym wzorze na typ. Klony współdzielą geometrię i materiały, więc są tanie.
@@ -17,7 +15,7 @@ export function createEnemyView() {
 
   return {
     group,
-    sync(enemies, time) {
+    sync(enemies, time, map) {
       const alive = new Set();
       for (const enemy of enemies) {
         let mesh = meshes.get(enemy.id);
@@ -26,11 +24,11 @@ export function createEnemyView() {
           meshes.set(enemy.id, mesh);
           group.add(mesh);
         }
-        const { x, z } = getPointAlongPath(enemy.distance);
+        const { x, z } = map.routes[enemy.route].pointAt(enemy.distance);
         mesh.position.set(x, 0.45 + Math.sin(time * 4 + enemy.id) * 0.05, z);
         mesh.rotation.set(time + enemy.id, time * 1.3, 0);
         // Ranny wróg maleje – widać postęp bez pasków życia.
-        mesh.scale.setScalar(0.55 + 0.45 * Math.max(enemy.hp / ENEMY_TYPES[enemy.type].hp, 0));
+        mesh.scale.setScalar(0.55 + 0.45 * Math.max(enemy.hp / enemy.maxHp, 0));
         alive.add(enemy.id);
       }
 

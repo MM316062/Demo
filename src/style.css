@@ -405,12 +405,119 @@ body {
 .tower-pyramid { --shape: #b14dff; }
 .tower-ring { --shape: #d8ff3a; }
 
+/* Przyciski widoku mapy. */
+#view-buttons {
+  position: fixed;
+  top: 50%;
+  left: 16px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transform: translateY(-50%);
+}
+
+#view-buttons button {
+  width: 40px;
+  height: 40px;
+  font: inherit;
+  font-size: 1.3rem;
+  color: #dff9ff;
+  background: #081426cc;
+  border: 1px solid #00e5ff;
+  border-radius: 4px;
+  cursor: url('/cursors/select.svg') 16 16, pointer;
+}
+
+#game canvas {
+  touch-action: none;
+}
+
+#game canvas.dragging {
+  cursor: grabbing;
+}
+
+/* Wybór elementu mapy w trybie rozbudowy. */
+#tile-picker {
+  position: fixed;
+  top: 50%;
+  right: 16px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transform: translateY(-50%);
+}
+
+#tile-picker[hidden] {
+  display: none;
+}
+
+#tile-picker button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 170px;
+  padding: 10px;
+  font: inherit;
+  font-size: 0.85rem;
+  color: #dff9ff;
+  background: #081426ee;
+  border: 1px solid #00e5ff;
+  border-radius: 6px;
+  cursor: url('/cursors/select.svg') 16 16, pointer;
+}
+
+#tile-picker button:hover,
+#tile-picker button:focus-visible {
+  border-color: #39ff88;
+  box-shadow: 0 0 16px #39ff8888;
+}
+
+#tile-picker svg {
+  width: 66px;
+  height: 66px;
+}
+
+#tile-picker svg rect {
+  fill: #080b1a;
+  stroke: #16305c;
+  stroke-width: 0.04;
+}
+
+#tile-picker svg rect.path {
+  fill: #00e5ff;
+}
+
+#ranking-modes {
+  display: flex;
+  gap: 8px;
+}
+
+#ranking-modes button[aria-pressed='true'] {
+  color: #05060f;
+  background: #00e5ff;
+}
+
 /* Wąskie okno: liczniki schodzą pod tytuł, żeby na niego nie nachodzić. */
 @media (max-width: 760px) {
   #stats {
     top: 52px;
     left: 20px;
     justify-content: flex-start;
+  }
+
+  #tile-picker {
+    top: auto;
+    bottom: 130px;
+    right: 50%;
+    flex-direction: row;
+    transform: translateX(50%);
+  }
+
+  #tile-picker button {
+    width: 30vw;
   }
 
   /* Menu strony startowej przenosi się z boku na górę. */

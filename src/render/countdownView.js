@@ -1,7 +1,6 @@
 // Licznik nad portalem: napis rysowany na płótnie 2D i pokazywany jako "sprite",
 // czyli płaski obrazek zawsze zwrócony w stronę kamery.
 import * as THREE from 'three';
-import { getPointAlongPath } from '../game/map.js';
 
 export function createCountdownView() {
   const canvas = document.createElement('canvas');
@@ -14,8 +13,6 @@ export function createCountdownView() {
   const sprite = new THREE.Sprite(
     new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false }),
   );
-  const start = getPointAlongPath(0);
-  sprite.position.set(start.x, 2.3, start.z);
   sprite.scale.set(1.4, 1.4, 1);
   sprite.visible = false;
 
@@ -23,8 +20,9 @@ export function createCountdownView() {
 
   return {
     sprite,
-    /** seconds = null ukrywa licznik. */
-    update(seconds) {
+    /** seconds = null ukrywa licznik; gate to miejsce bramy, nad którą wisi. */
+    update(seconds, gate) {
+      sprite.position.set(gate.x, 2.3, gate.z);
       sprite.visible = seconds !== null;
       if (seconds === null) return;
       const value = Math.ceil(seconds);

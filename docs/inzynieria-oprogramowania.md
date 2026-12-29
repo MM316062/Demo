@@ -6,7 +6,7 @@ Wersja demo. Dokumenty powiązane: [aplikacja webowa](aplikacje-webowe.md), [pla
 
 Przeglądarkowa gra typu tower defence: gracz broni rdzenia w cyfrowym świecie, stawiając wieże obok ścieżki, którą nadciągają wrogie bryły. Demo pokazuje kierunek projektu i działa lokalnie.
 
-**Poza zakresem demo:** konta użytkowników, gra wieloosobowa, wiele map, dźwięk, obsługa dotykowa.
+**Poza zakresem demo:** konta użytkowników, gra wieloosobowa, dźwięk, obsługa dotykowa.
 
 ## 2. Model cyklu życia i metodyka
 
@@ -19,7 +19,8 @@ Pracujemy **przyrostowo i zwinnie**: każdy etap kończy się działającą grą
 | 3 | wieże i ekonomia | nakładanie fal, ulepszenia i sprzedaż; rezygnacja z punktacji; nowe kursory |
 | 4 | menu i ranking | – |
 | 5 | porządki i dokumentacja | – |
-| 6 | strona startowa, wybór trybu, bestiariusz i opis wież | – |
+| 6 | strona startowa, wybór trybu, bestiariusz i opis wież | menu jako osobna strona, w grze okno pauzy |
+| 7 | tryb rozbudowy z losowymi elementami mapy, osobne rankingi | – |
 
 Model kaskadowy odrzuciliśmy, bo wymagania (np. punktacja) zmieniały się po zobaczeniu działającej gry. Dla pełnej wersji proponujemy lekki Scrum z dwutygodniowymi sprintami.
 
@@ -33,7 +34,7 @@ Model kaskadowy odrzuciliśmy, bo wymagania (np. punktacja) zmieniały się po z
 | F2 | Gracz stawia wieże trzech typów na polach poza ścieżką | musi |
 | F3 | Wieże same atakują wroga w zasięgu, który jest najbliżej rdzenia | musi |
 | F4 | Zniszczenie wroga daje złoto; dojście do rdzenia odbiera mu zdrowie | musi |
-| F5 | 5 fal; wygrana po ostatniej, przegrana przy zdrowiu 0 | musi |
+| F5 | Obrona rdzenia: 5 fal; wygrana po ostatniej, przegrana przy zdrowiu 0 | musi |
 | F6 | Po fali odliczanie 10 s; falę można wypuścić wcześniej za premię | powinno |
 | F7 | Falę można dołożyć, gdy z poprzedniej zostało do wyjścia najwyżej 10% | powinno |
 | F8 | Każdą wieżę można dwa razy ulepszyć i sprzedać za 70% włożonego złota | powinno |
@@ -41,6 +42,10 @@ Model kaskadowy odrzuciliśmy, bo wymagania (np. punktacja) zmieniały się po z
 | F10 | Zapis wyniku i ranking 10 najlepszych | powinno |
 | F11 | Strona startowa z wyborem trybu gry | powinno |
 | F12 | Bestiariusz spotkanych wrogów i katalog wież ze statystykami | może |
+| F13 | Tryb rozbudowy: co 3 fale wybór jednego z maks. 3 losowych elementów 3×3 | powinno |
+| F14 | Żaden wybór nie może odciąć drogi do rdzenia; najwyżej dwie bramy | musi |
+| F15 | Fale bez końca, z rosnącą liczbą i wytrzymałością wrogów; osobny ranking | powinno |
+| F16 | Przesuwanie i przybliżanie widoku mapy | powinno |
 
 ### 3.2 Niefunkcjonalne
 
@@ -187,6 +192,10 @@ sequenceDiagram
 
 Konwencje: nazwy w kodzie po angielsku, komentarze i interfejs po polsku, moduły ES, jedna odpowiedzialność na plik.
 
+Obie mapy (statyczna i rozbudowywana) mają ten sam zestaw funkcji, więc walka i rysowanie nie muszą wiedzieć, który tryb trwa (wzorzec **Strategia**).
+
+**Algorytm rozbudowy.** Klocki tworzą drzewo z rdzeniem w korzeniu, a każda otwarta krawędź to brama. Ułożenie jest dozwolone, gdy z pól za bramami da się wyjść poza mapę (przeszukiwanie grafu). Przy dwóch bramach żadne pojedyncze pole nie może być jedynym wyjściem dla obu (twierdzenie Mengera), więc zawsze istnieje kolejny dozwolony ruch.
+
 ### 4.6 Interakcja człowiek–komputer
 
 - **Model użytkownika:** student lub gracz okazjonalny na komputerze z myszą, który zna ogólną ideę tower defence; gra trwa kilka minut.
@@ -216,9 +225,14 @@ Proponowany przepływ: gałąź na każde zadanie → pull request → przegląd
 | `towers.test.js` | budowanie, strzelanie, spowalnianie, premie |
 | `upgrades.test.js` | nakładanie fal, ulepszenia, sprzedaż |
 | `bestiary.test.js` | zapamiętywanie spotkanych wrogów, uszkodzony zapis |
+| `expand.test.js` | 300 losowych rozbudów po 30 elementów, fale i wybór w trybie rozbudowy |
 | `server.test.js` | walidacja, sortowanie rankingu, odporność na wstrzyknięcie SQL |
 
-Razem 35 testów (`npm test`). Interfejs i grafikę sprawdzamy ręcznie. Pokrycia kodu testami jeszcze nie mierzymy.
+Razem 42 testy (`npm test`). Interfejs i grafikę sprawdzamy ręcznie. Pokrycia kodu testami jeszcze nie mierzymy.
+
+Test losowych rozbudów wykrył, że pierwsza wersja reguły pozwalała przy dwóch bramach zamknąć obie drogi.
+
+Balans trybu rozbudowy dobraliśmy symulacją: prosty bot przetrwał w 30 grach od 23 do 27 fal. To nie zastępuje testów z graczami.
 
 Błąd wykryty przez test: zwrot za sprzedaż liczony jako `90 * 0.7` dawał 62 zamiast 63 (liczby zmiennoprzecinkowe); teraz mnożymy przed dzieleniem.
 
